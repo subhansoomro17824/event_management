@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}EventHub{% endblock %}</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <!-- Custom styles -->
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+  {% block head %}{% endblock %}
+</head>
+<body>
+
+<!-- ═══════════════ NAVBAR ═══════════════════════════════════════════════════ -->
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="{{ url_for('home') }}">
+      <i class="bi bi-calendar-event-fill me-2"></i>EventHub
+    </a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'home' %}active{% endif %}"
+             href="{{ url_for('home') }}">
+            <i class="bi bi-house me-1"></i>Home
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'event_list' %}active{% endif %}"
+             href="{{ url_for('event_list') }}">
+            <i class="bi bi-grid me-1"></i>Events
+          </a>
+        </li>
+        {% if current_user_id %}
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'my_events' %}active{% endif %}"
+             href="{{ url_for('my_events') }}">
+            <i class="bi bi-bookmark-check me-1"></i>My Events
+          </a>
+        </li>
+        {% endif %}
+        {% if is_admin %}
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'admin_dashboard' %}active{% endif %}"
+             href="{{ url_for('admin_dashboard') }}">
+            <i class="bi bi-speedometer2 me-1"></i>Dashboard
+          </a>
+        </li>
+        {% endif %}
+      </ul>
+
+      <ul class="navbar-nav ms-auto align-items-center">
+        {% if current_user_id %}
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#"
+               data-bs-toggle="dropdown">
+              <span class="avatar-sm">{{ current_user_name[0].upper() }}</span>
+              {{ current_user_name }}
+              {% if is_admin %}
+                <span class="badge bg-warning text-dark ms-1">Admin</span>
+              {% endif %}
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end shadow">
+              <li><a class="dropdown-item" href="{{ url_for('my_events') }}">
+                <i class="bi bi-ticket me-2"></i>My Registrations</a></li>
+              {% if is_admin %}
+              <li><a class="dropdown-item" href="{{ url_for('admin_dashboard') }}">
+                <i class="bi bi-speedometer2 me-2"></i>Admin Dashboard</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('create_event') }}">
+                <i class="bi bi-plus-circle me-2"></i>Create Event</a></li>
+              {% endif %}
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item text-danger" href="{{ url_for('logout') }}">
+                <i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+            </ul>
+          </li>
+        {% else %}
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('login') }}">
+              <i class="bi bi-box-arrow-in-right me-1"></i>Login
+            </a>
+          </li>
+          <li class="nav-item ms-2">
+            <a class="btn btn-accent btn-sm" href="{{ url_for('register') }}">
+              <i class="bi bi-person-plus me-1"></i>Sign Up
+            </a>
+          </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════ FLASH MESSAGES ═══════════════════════════════════════════ -->
+<div class="container mt-3" id="flash-container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
+        {% if category == 'success' %}<i class="bi bi-check-circle me-2"></i>
+        {% elif category == 'danger'  %}<i class="bi bi-exclamation-triangle me-2"></i>
+        {% elif category == 'warning' %}<i class="bi bi-exclamation-circle me-2"></i>
+        {% else %}<i class="bi bi-info-circle me-2"></i>{% endif %}
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  {% endwith %}
+</div>
+
+<!-- ═══════════════ MAIN CONTENT ═════════════════════════════════════════════ -->
+<main class="container my-4">
+  {% block content %}{% endblock %}
+</main>
+
+<!-- ═══════════════ FOOTER ═══════════════════════════════════════════════════ -->
+<footer class="footer mt-auto py-4">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-md-4 mb-3 mb-md-0">
+        <span class="fw-bold fs-5">
+          <i class="bi bi-calendar-event-fill me-2 text-accent"></i>EventHub
+        </span>
+        <p class="text-muted small mt-1 mb-0">Connecting people through events.</p>
+      </div>
+      <div class="col-md-4 text-center mb-3 mb-md-0">
+        <a href="{{ url_for('home') }}" class="footer-link me-3">Home</a>
+        <a href="{{ url_for('event_list') }}" class="footer-link me-3">Events</a>
+        {% if current_user_id %}
+        <a href="{{ url_for('my_events') }}" class="footer-link">My Events</a>
+        {% endif %}
+      </div>
+      <div class="col-md-4 text-md-end">
+        <p class="text-muted small mb-0">
+          &copy; {{ 2025 }} EventHub &mdash; Built with Flask
+        </p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

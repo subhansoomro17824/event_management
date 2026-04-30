@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if action == 'edit' else 'Create' }} Event – EventHub{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card border-0 shadow p-4 p-md-5">
+      <!-- Header -->
+      <div class="d-flex align-items-center gap-3 mb-4">
+        <div class="detail-icon-wrap bg-primary-subtle rounded-3 p-2">
+          <i class="bi bi-{{ 'pencil' if action == 'edit' else 'plus-circle' }}-fill text-primary fs-4"></i>
+        </div>
+        <div>
+          <h3 class="fw-bold mb-0">{{ 'Edit Event' if action == 'edit' else 'Create New Event' }}</h3>
+          <p class="text-muted small mb-0">Fill in the details below</p>
+        </div>
+      </div>
+
+      <form method="POST"
+            action="{{ url_for('edit_event', event_id=event.id) if action == 'edit' else url_for('create_event') }}"
+            enctype="multipart/form-data" novalidate>
+
+        <!-- Title -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Event Title <span class="text-danger">*</span></label>
+          <input type="text" name="title" class="form-control form-control-lg"
+                 placeholder="e.g. Annual Tech Summit 2025"
+                 value="{{ form.get('title', '') if form is mapping else form.title or '' }}" required>
+        </div>
+
+        <!-- Description -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Description</label>
+          <textarea name="description" class="form-control" rows="5"
+                    placeholder="Describe your event in detail…">{{ form.get('description', '') if form is mapping else form.description or '' }}</textarea>
+        </div>
+
+        <!-- Date & Time -->
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Date <span class="text-danger">*</span></label>
+            <input type="date" name="date" class="form-control"
+                   value="{{ form.get('date', '') if form is mapping else form.date or '' }}" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Time <span class="text-danger">*</span></label>
+            <input type="time" name="time" class="form-control"
+                   value="{{ form.get('time', '') if form is mapping else form.time or '' }}" required>
+          </div>
+        </div>
+
+        <!-- Location -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Location <span class="text-danger">*</span></label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-geo-alt"></i></span>
+            <input type="text" name="location" class="form-control"
+                   placeholder="e.g. Grand Hall, New York"
+                   value="{{ form.get('location', '') if form is mapping else form.location or '' }}" required>
+          </div>
+        </div>
+
+        <!-- Category & Capacity -->
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Category</label>
+            {% set cur_cat = form.get('category', 'General') if form is mapping else (form.category or 'General') %}
+            <select name="category" class="form-select">
+              {% for cat in ['General','Technology','Business','Music','Sports','Arts','Food','Health','Education','Community'] %}
+              <option value="{{ cat }}" {% if cur_cat == cat %}selected{% endif %}>{{ cat }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Max Attendees</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-people"></i></span>
+              <input type="number" name="capacity" class="form-control"
+                     min="1" max="10000"
+                     value="{{ form.get('capacity', 100) if form is mapping else (form.capacity or 100) }}">
+            </div>
+          </div>
+        </div>
+
+        <!-- Image Upload -->
+        <div class="mb-4">
+          <label class="form-label fw-semibold">Event Image</label>
+          <input type="file" name="image" id="imageInput" class="form-control"
+                 accept=".png,.jpg,.jpeg,.gif,.webp">
+          <div class="form-text">Max 5 MB. PNG, JPG, WEBP accepted.</div>
+
+          <!-- Preview -->
+          <div id="imagePreview" class="mt-2" style="display:none">
+            <img id="previewImg" src="" alt="Preview"
+                 class="rounded-3 border" style="max-height:200px;max-width:100%">
+          </div>
+
+          <!-- Existing image -->
+          {% if action == 'edit' and form.image %}
+          <div class="mt-2">
+            <div class="text-muted small mb-1">Current image:</div>
+            <img src="{{ url_for('static', filename='uploads/' ~ form.image) }}"
+                 class="rounded-3 border" style="max-height:120px" alt="current">
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Submit -->
+        <div class="d-flex gap-3 pt-2">
+          <button type="submit" class="btn btn-primary btn-lg px-5 fw-semibold">
+            <i class="bi bi-{{ 'check-lg' if action == 'edit' else 'plus-lg' }} me-2"></i>
+            {{ 'Save Changes' if action == 'edit' else 'Create Event' }}
+          </button>
+          <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary btn-lg">
+            Cancel
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Live image preview
+document.getElementById('imageInput').addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = evt => {
+    document.getElementById('previewImg').src = evt.target.result;
+    document.getElementById('imagePreview').style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+});
+</script>
+{% endblock %}

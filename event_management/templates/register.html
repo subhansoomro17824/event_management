@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Sign Up – EventHub{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <div class="auth-card card border-0 shadow p-4 p-md-5">
+      <div class="text-center mb-4">
+        <div class="auth-icon mb-3">
+          <i class="bi bi-person-plus-fill fs-1 text-primary"></i>
+        </div>
+        <h2 class="fw-bold">Create Account</h2>
+        <p class="text-muted small">Join EventHub and start attending events</p>
+      </div>
+
+      <form method="POST" action="{{ url_for('register') }}" novalidate>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Full Name</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-person"></i></span>
+            <input type="text" name="name" class="form-control"
+                   placeholder="John Doe" value="{{ form.get('name','') }}" required autofocus>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Email Address</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+            <input type="email" name="email" class="form-control"
+                   placeholder="you@example.com" value="{{ form.get('email','') }}" required>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Password</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+            <input type="password" name="password" id="password" class="form-control"
+                   placeholder="Min. 6 characters" required>
+            <button type="button" class="btn btn-outline-secondary toggle-pw" data-target="password">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Confirm Password</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+            <input type="password" name="confirm" id="confirm" class="form-control"
+                   placeholder="Repeat password" required>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label fw-semibold">Account Type</label>
+          <div class="d-flex gap-3">
+            <div class="role-card flex-fill p-3 rounded-3 text-center"
+                 onclick="selectRole('user')" id="role-user">
+              <i class="bi bi-person-circle fs-3 text-primary"></i>
+              <div class="fw-semibold mt-1">Attendee</div>
+              <div class="text-muted" style="font-size:.75rem">Browse &amp; register</div>
+            </div>
+            <div class="role-card flex-fill p-3 rounded-3 text-center"
+                 onclick="selectRole('admin')" id="role-admin">
+              <i class="bi bi-shield-check fs-3 text-warning"></i>
+              <div class="fw-semibold mt-1">Organizer</div>
+              <div class="text-muted" style="font-size:.75rem">Create events</div>
+            </div>
+          </div>
+          <input type="hidden" name="role" id="role-input" value="user">
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 btn-lg fw-semibold">
+          <i class="bi bi-rocket-takeoff me-2"></i>Create Account
+        </button>
+      </form>
+
+      <p class="text-center mt-3 mb-0 text-muted small">
+        Already have an account?
+        <a href="{{ url_for('login') }}" class="fw-semibold">Sign In</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function selectRole(role) {
+  document.getElementById('role-input').value = role;
+  document.getElementById('role-user').classList.toggle('role-selected', role === 'user');
+  document.getElementById('role-admin').classList.toggle('role-selected', role === 'admin');
+}
+// Default selection
+selectRole('user');
+</script>
+{% endblock %}

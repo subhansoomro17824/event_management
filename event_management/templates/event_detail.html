@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }} – EventHub{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{{ url_for('home') }}">Home</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('event_list') }}">Events</a></li>
+    <li class="breadcrumb-item active">{{ event.title }}</li>
+  </ol>
+</nav>
+
+<div class="row g-4">
+  <!-- ── Left Column ── -->
+  <div class="col-lg-8">
+    <!-- Event Image -->
+    {% if event.image %}
+    <img src="{{ url_for('static', filename='uploads/' ~ event.image) }}"
+         class="img-fluid rounded-4 mb-4 w-100" style="max-height:400px;object-fit:cover"
+         alt="{{ event.title }}">
+    {% else %}
+    <div class="event-placeholder-img-lg rounded-4 mb-4 d-flex align-items-center justify-content-center">
+      <i class="bi bi-calendar-event fs-1 text-muted"></i>
+    </div>
+    {% endif %}
+
+    <!-- Title & Category -->
+    <div class="d-flex align-items-start gap-3 mb-3 flex-wrap">
+      <div class="flex-grow-1">
+        <span class="badge bg-primary mb-2">{{ event.category }}</span>
+        <h1 class="fw-bold mb-1">{{ event.title }}</h1>
+        <p class="text-muted mb-0">
+          <i class="bi bi-person-circle me-1"></i>Organised by <strong>{{ event.organizer }}</strong>
+        </p>
+      </div>
+    </div>
+
+    <!-- Description -->
+    <div class="card border-0 shadow-sm p-4 mb-4">
+      <h5 class="fw-bold mb-3"><i class="bi bi-info-circle-fill text-primary me-2"></i>About This Event</h5>
+      <p class="text-body" style="white-space:pre-line">{{ event.description or 'No description provided.' }}</p>
+    </div>
+
+    <!-- Attendees List (admin only) -->
+    {% if is_admin and attendees %}
+    <div class="card border-0 shadow-sm p-4 mb-4">
+      <h5 class="fw-bold mb-3">
+        <i class="bi bi-people-fill text-success me-2"></i>
+        Attendees ({{ attendees|length }})
+      </h5>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Registered At</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for a in attendees %}
+            <tr>
+              <td>{{ loop.index }}</td>
+              <td>
+                <span class="avatar-xs me-2">{{ a.name[0].upper() }}</span>
+                {{ a.name }}
+              </td>
+              <td>{{ a.email }}</td>
+              <td class="text-muted small">{{ a.registered_at }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- ── Right Sidebar ── -->
+  <div class="col-lg-4">
+    <!-- Event Info Card -->
+    <div class="card border-0 shadow-sm p-4 mb-4 sticky-top" style="top:80px">
+      <h5 class="fw-bold mb-4">Event Details</h5>
+
+      <div class="event-detail-item mb-3">
+        <div class="d-flex align-items-center gap-3">
+          <div class="detail-icon-wrap bg-primary-subtle rounded-3 p-2">
+            <i class="bi bi-calendar3 text-primary fs-5"></i>
+          </div>
+          <div>
+            <div class="text-muted small">Date</div>
+            <div class="fw-semibold">{{ event.date }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="event-detail-item mb-3">
+        <div class="d-flex align-items-center gap-3">
+          <div class="detail-icon-wrap bg-info-subtle rounded-3 p-2">
+            <i class="bi bi-clock text-info fs-5"></i>
+          </div>
+          <div>
+            <div class="text-muted small">Time</div>
+            <div class="fw-semibold">{{ event.time }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="event-detail-item mb-3">
+        <div class="d-flex align-items-center gap-3">
+          <div class="detail-icon-wrap bg-danger-subtle rounded-3 p-2">
+            <i class="bi bi-geo-alt text-danger fs-5"></i>
+          </div>
+          <div>
+            <div class="text-muted small">Location</div>
+            <div class="fw-semibold">{{ event.location }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="event-detail-item mb-4">
+        <div class="d-flex align-items-center gap-3">
+          <div class="detail-icon-wrap bg-success-subtle rounded-3 p-2">
+            <i class="bi bi-people text-success fs-5"></i>
+          </div>
+          <div>
+            <div class="text-muted small">Capacity</div>
+            <div class="fw-semibold">{{ event.attendee_count }} / {{ event.capacity }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Capacity Bar -->
+      {% set pct = ((event.attendee_count / event.capacity) * 100)|int if event.capacity else 0 %}
+      <div class="mb-4">
+        <div class="d-flex justify-content-between small mb-1">
+          <span class="text-muted">Spots filled</span>
+          <span class="fw-semibold">{{ pct }}%</span>
+        </div>
+        <div class="progress" style="height:8px;border-radius:6px">
+          <div class="progress-bar {% if pct >= 90 %}bg-danger{% elif pct >= 60 %}bg-warning{% else %}bg-success{% endif %}"
+               style="width:{{ pct }}%;border-radius:6px"></div>
+        </div>
+        <div class="text-muted small mt-1">{{ event.capacity - event.attendee_count }} spots remaining</div>
+      </div>
+
+      <!-- Registration Action -->
+      {% if not current_user_id %}
+        <a href="{{ url_for('login', next=request.path) }}" class="btn btn-primary w-100 btn-lg">
+          <i class="bi bi-box-arrow-in-right me-2"></i>Login to Register
+        </a>
+      {% elif is_admin %}
+        <div class="d-flex gap-2">
+          <a href="{{ url_for('edit_event', event_id=event.id) }}"
+             class="btn btn-warning flex-fill">
+            <i class="bi bi-pencil me-1"></i>Edit
+          </a>
+          <form method="POST" action="{{ url_for('delete_event', event_id=event.id) }}"
+                onsubmit="return confirm('Permanently delete this event?')" class="flex-fill">
+            <button type="submit" class="btn btn-danger w-100">
+              <i class="bi bi-trash me-1"></i>Delete
+            </button>
+          </form>
+        </div>
+      {% elif is_registered %}
+        <div class="alert alert-success py-2 mb-3 text-center small">
+          <i class="bi bi-check-circle-fill me-1"></i>You're registered!
+        </div>
+        <form method="POST" action="{{ url_for('unregister_event', event_id=event.id) }}">
+          <button type="submit" class="btn btn-outline-danger w-100"
+                  onclick="return confirm('Unregister from this event?')">
+            <i class="bi bi-x-circle me-2"></i>Cancel Registration
+          </button>
+        </form>
+      {% elif event.attendee_count >= event.capacity %}
+        <button class="btn btn-secondary w-100 btn-lg" disabled>
+          <i class="bi bi-slash-circle me-2"></i>Fully Booked
+        </button>
+      {% else %}
+        <form method="POST" action="{{ url_for('register_event', event_id=event.id) }}">
+          <button type="submit" class="btn btn-primary w-100 btn-lg">
+            <i class="bi bi-ticket-perforated me-2"></i>Register Now
+          </button>
+        </form>
+      {% endif %}
+    </div>
+
+    <!-- QR Ticket -->
+    {% if is_registered and qr_data_uri %}
+    <div class="card border-0 shadow-sm p-4 text-center">
+      <h6 class="fw-bold mb-1"><i class="bi bi-qr-code me-2"></i>Your Ticket</h6>
+      <p class="text-muted small mb-3">Show this QR code at the event entrance</p>
+      <img src="{{ qr_data_uri }}" alt="QR Ticket"
+           class="img-fluid rounded-3 border p-2 bg-white" style="max-width:180px;margin:0 auto">
+      <div class="mt-2 text-muted" style="font-size:.7rem;letter-spacing:.05em;font-family:monospace">
+        EVENT-{{ event.id }}-USER-{{ current_user_id }}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
